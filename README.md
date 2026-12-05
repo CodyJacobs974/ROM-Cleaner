@@ -64,4 +64,8 @@ pyinstaller --clean --onefile --name ROM-Cleaner rom_cleaner.py
 
 The executable will be in `dist\ROM-Cleaner.exe`.
 
+## License
+
+ROM Cleaner is released under the [MIT License](LICENSE).
+
 Created by **Cody Jacobs**.
