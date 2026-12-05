@@ -418,8 +418,9 @@ def run_scan() -> None:
                 move_results(results, source)
                 break
             if choice == "2":
-                remove_results(results)
-                # A failed confirmation returns here, not to the main menu.
+                if remove_results(results):
+                    break
+                # A cancelled deletion returns here, not to the main menu.
                 continue
             if choice == "3":
                 print("No files changed.")
