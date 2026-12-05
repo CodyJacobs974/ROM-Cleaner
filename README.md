@@ -1,16 +1,61 @@
 # ROM Cleaner
 
 [![Tests and Windows build](https://github.com/CodyJacobs974/ROM-Cleaner/actions/workflows/build.yml/badge.svg)](https://github.com/CodyJacobs974/ROM-Cleaner/actions/workflows/build.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
-A Windows-friendly terminal tool for reviewing a ROM collection.
+A simple Windows-friendly tool for finding and reviewing extra versions in a ROM collection.
 
-It scans a folder, checks filenames for alternate versions, and lets you review the results before moving or deleting anything.
+ROM Cleaner scans your folders, identifies filename-based variants and (optionally) verifies exact duplicates by comparing file contents. **Nothing is moved or deleted unless you choose an action.**
 
-## Run it
+## What it does
 
-Requires Python 3.10 or newer. The project is currently tested on Python 3.10–3.13.
+| Feature | What it checks |
+| --- | --- |
+| Region variants | Europe, Japan, World and other non-USA region tags |
+| Alternate dumps | Tags such as `[a]`, `[a1]` and `[a2]` |
+| Revisions | Tags such as `(Rev 1)`, `(Rev A)` and `(v1.1)` |
+| Hacks and modified releases | Hack, crack, trainer, pirate and bootleg tags |
+| Custom tags | Optional tags you define yourself |
+| Exact duplicates | Files with identical contents, verified with SHA-256 |
 
-1. Clone or download this repository.
+Filename checks only flag tagged files when another file has the same normalized title. Unique titles are left alone by the filename scan.
+
+## Two scan modes
+
+**Fast filename scan**
+- Checks filenames and tags only.
+- Does not read or hash file contents.
+- Best for a quick review of a collection.
+
+**In-depth hash scan**
+- Includes all filename checks.
+- Groups files by size, then hashes same-size candidates with SHA-256.
+- Identifies exact content matches, even when filenames differ.
+- Takes longer, especially with large files.
+
+### Understand the results
+
+A filename tag is a clue, not proof that two ROMs are identical. For example, `[a1]` may indicate an alternate dump that contains different data.
+
+Only a result marked **Exact duplicate** has been confirmed by comparing file contents. Other flagged versions may be worth keeping.
+
+## Review and choose
+
+Every scan shows a preview before offering these actions:
+
+1. **Move** flagged files to another folder, preserving their folder structure.
+2. **Permanently delete** flagged files after an additional confirmation.
+3. **Leave everything alone**.
+
+> **Deletion is permanent.** ROM Cleaner does not use the Windows Recycle Bin. Before deleting, review the results carefully. You must type `DELETE` in uppercase to confirm.
+
+You can also export the scan results to CSV. Reports include the file path, reason for flagging, duplicate reference (when verified), file size and scan mode.
+
+## Run ROM Cleaner
+
+**Requirements:** Windows, Python 3.10 or newer. No third-party packages are needed to run the script.
+
+1. Download or clone this repository.
 2. Open PowerShell in the project folder.
 3. Run:
 
@@ -18,54 +63,24 @@ Requires Python 3.10 or newer. The project is currently tested on Python 3.10–
 python rom_cleaner.py
 ```
 
-## Scan types
+Choose **Start a scan**, enter the ROM folder path, select a scan mode and review the results.
 
-- **Fast filename scan** checks names and tags. It does not read file contents.
-- **In-depth hash scan** also checks for exact duplicates. It checks file sizes first, then hashes only files with a size match. This can take longer.
+## Supported file types
 
-Both modes show a preview before any files are changed.
+`.nes` · `.sfc` · `.smc` · `.gb` · `.gbc` · `.gba` · `.n64` · `.z64` · `.v64` · `.nds` · `.3ds` · `.iso` · `.chd` · `.cue` · `.bin` · `.zip` · `.7z` · `.rar` · `.gz`
 
-## What it checks
-
-- Region tags such as Europe and Japan
-- Alternate dump tags such as `[a]` and `[a1]`
-- Revision tags such as `(Rev 1)` and `(v1.1)`
-- Hack, trainer and bootleg tags
-- Exact file duplicates in the in-depth scan
-
-Filename checks only work as well as the names they're given. Tags such as `[a1]` identify a possible alternate dump; they do not prove that two files contain the same data. Only items marked **Exact duplicate** have been confirmed by comparing file contents. Review the results before moving or deleting anything.
-
-## Moving and deleting
-
-Moving keeps the folder structure under the destination.
-
-Deleting is permanent. Files are not sent to the Windows Recycle Bin. Filename-based findings may be different versions, not duplicates. The program displays this warning before deletion and asks for the exact uppercase word `DELETE`, with three attempts.
-
-## CSV reports
-
-After a scan, you can save the results to a CSV file. The report includes the file path, reason it was flagged, the original file for exact duplicates, file size, and scan type.
+ROM Cleaner scans files with these extensions. It does not unpack archives or inspect files inside them.
 
 ## Development
 
-Run the tests with:
+Run the test suite:
 
 ```powershell
 python -m unittest discover -s tests -v
 ```
 
-GitHub Actions runs the test suite on Python 3.10 through 3.13. When all test jobs pass, it builds a Windows executable and makes it available as a workflow artifact for 14 days.
-
-To build the executable locally:
-
-```powershell
-python -m pip install pyinstaller
-pyinstaller --clean --onefile --name ROM-Cleaner rom_cleaner.py
-```
-
-The executable will be in `dist\ROM-Cleaner.exe`.
+GitHub Actions tests Python 3.10–3.13 and builds a Windows executable when the test jobs pass.
 
 ## License
 
-ROM Cleaner is released under the [MIT License](LICENSE).
-
-Created by **Cody Jacobs**.
+[MIT License](LICENSE)
