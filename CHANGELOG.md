@@ -22,3 +22,10 @@ This is an early development build. Detection rules and file-handling behavior a
 
 - Replaced the previous header with large block lettering, matching the style used in RECON.
 - Removed the tagline. The splash now only shows the tool name, creator credit and version.
+
+## 0.2.2 - Splash screen cleanup
+
+- Reworked the splash using the same boxed, block-letter terminal layout as RECON.
+- Added the short startup animation used by RECON.
+- Fixed ANSI color handling so escape codes render as colors instead of visible text.
+- Removed the tagline; the splash only shows the tool name, creator credit and version.
