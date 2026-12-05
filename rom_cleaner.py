@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 APP_NAME = "ROM CLEANER"
-VERSION = "0.1.0"
+VERSION = "0.2.0"
 SUPPORTED_EXTENSIONS = {
     ".nes", ".sfc", ".smc", ".gb", ".gbc", ".gba", ".n64", ".z64",
     ".v64", ".nds", ".3ds", ".iso", ".chd", ".cue", ".bin", ".zip",
@@ -42,16 +42,17 @@ def clear_screen() -> None:
 
 def splash() -> None:
     clear_screen()
-    print("\033[96m")
-    print(r"  ____   ___  __  __   ____ _     _____    _    _   _ _____ ____  ")
-    print(r" |  _ \\ / _ \\|  \\/  | / ___| |   | ____|  / \\  | \\ | | ____|  _ \\ ")
-    print(r" | |_) | | | | |\\/| | |   | |   |  _|   / _ \\ |  \\| |  _| | |_) |")
-    print(r" |  _ <| |_| | |  | | |___| |___| |___ / ___ \\| |\\  | |___|  _ < ")
-    print(r" |_| \\_\\___/|_|  |_|\\____|_____|_____/_/   \\_\\_| \\_|_____|_| \\_\\")
-    print("\033[0m")
-    print(f"  {APP_NAME}  v{VERSION}  |  ROM collection review utility")
-    print("  Created by Cody Jacobs")
-    print("  " + "─" * 62)
+    green = "\033[92m"
+    dim = "\033[90m"
+    reset = "\033[0m"
+    line = "═" * 66
+    print(green + "╔" + line + "╗")
+    print("║" + " " * 66 + "║")
+    print("║" + "   ROM CLEANER".ljust(66) + "║")
+    print("║" + "   Sort out the collection. Keep the games you want.".ljust(66) + "║")
+    print("║" + " " * 66 + "║")
+    print("╚" + line + "╝" + reset)
+    print(f"  {dim}VERSION {VERSION}   |   CREATED BY CODY JACOBS{reset}")
 
 def pause(message: str = "Press Enter to continue...") -> None:
     input(f"\n{message}")
@@ -148,18 +149,36 @@ def choose_scan_options() -> dict:
     options["custom_tags"] = custom
     return options
 
+def draw_progress(done: int, total: int, label: str) -> None:
+    total = max(total, 1)
+    width = 34
+    fraction = min(done / total, 1.0)
+    filled = int(width * fraction)
+    bar = "█" * filled + "░" * (width - filled)
+    percent = int(fraction * 100)
+    print(f"\r  {label:<20} [{bar}] {percent:3d}%  {done}/{total}", end="", flush=True)
+    if done >= total:
+        print()
+
+
 def scan_variants(roms: list[RomFile], options: dict) -> list[RomFile]:
     groups = defaultdict(list)
     for rom in roms:
         groups[rom.title_key].append(rom)
-    flagged = {}
+
+    keepers = {}
     for group in groups.values():
-        if len(group) < 2:
-            continue
-        keeper = sorted(group, key=lambda r: (region_rank(r), r.path.name.lower()))[0]
-        for rom in group:
-            if rom.path == keeper.path:
-                continue
+        if len(group) > 1:
+            keepers[group[0].title_key] = sorted(
+                group, key=lambda r: (region_rank(r), r.path.name.lower())
+            )[0].path
+
+    flagged = {}
+    total = len(roms)
+    if total:
+        print("\nChecking title variants...")
+    for index, rom in enumerate(roms, 1):
+        if len(groups[rom.title_key]) > 1 and rom.path != keepers[rom.title_key]:
             reasons = []
             if options["regions"] and has_region_variant(rom):
                 reasons.append("Non-USA region")
@@ -172,14 +191,19 @@ def scan_variants(roms: list[RomFile], options: dict) -> list[RomFile]:
             if reasons:
                 rom.category = ", ".join(reasons)
                 flagged[str(rom.path)] = rom
+        draw_progress(index, total, "Comparing titles")
+
     if options["exact"]:
         hashes = defaultdict(list)
-        for rom in roms:
+        if total:
+            print("Hashing files (SHA-256)...")
+        for index, rom in enumerate(roms, 1):
             try:
                 rom.sha256 = get_hash(rom.path)
                 hashes[rom.sha256].append(rom)
             except OSError as exc:
-                print(f"Warning: couldn't hash {rom.path.name}: {exc}")
+                print(f"\nWarning: couldn't hash {rom.path.name}: {exc}")
+            draw_progress(index, total, "Hashing files")
         for copies in hashes.values():
             if len(copies) < 2:
                 continue
@@ -187,6 +211,7 @@ def scan_variants(roms: list[RomFile], options: dict) -> list[RomFile]:
             for duplicate in copies[1:]:
                 duplicate.category = "Exact duplicate"
                 flagged[str(duplicate.path)] = duplicate
+
     return sorted(flagged.values(), key=lambda r: (r.category or "", str(r.path).lower()))
 
 def show_results(results: list[RomFile]) -> None:
@@ -300,9 +325,28 @@ def main() -> None:
         elif choice == "2":
             clear_screen()
             splash()
-            print("\nROM Cleaner checks filenames and file contents to find")
-            print("selected variants and exact duplicates in a ROM collection.")
-            print("It shows matches before offering to move or delete anything.")
+            print("\nABOUT ROM CLEANER")
+            print("─" * 66)
+            print("Created by Cody Jacobs")
+            print(f"Version {VERSION} | Python 3.10+ | No third-party packages")
+            print("\nWHAT IT DOES")
+            print("  • Scans a folder and its subfolders for supported ROM files.")
+            print("  • Groups files by title after removing bracketed filename tags.")
+            print("  • Checks region tags, alternate dumps, revisions and hacks.")
+            print("  • Uses SHA-256 to find files with identical contents.")
+            print("  • Shows flagged files before you choose what happens next.")
+            print("\nYOUR OPTIONS")
+            print("  • Move flagged files to a folder you choose.")
+            print("  • Permanently delete flagged files (not the Recycle Bin).")
+            print("  • Leave everything exactly where it is.")
+            print("\nSUPPORTED FILE TYPES")
+            print("  NES, SNES, Game Boy, GBA, N64, DS, 3DS, ISO, CHD, ZIP,")
+            print("  7Z, RAR, GZ and several common disc-image formats.")
+            print("\nA FEW NOTES")
+            print("  • Filename matching is tag-based; unusual naming can trip it up.")
+            print("  • Variant checks only flag files in groups with matching titles.")
+            print("  • Exact duplicate checks compare file contents, not filenames.")
+            print("  • This is an early build. Back up your collection before use.")
             pause()
         elif choice == "3":
             print("\nThanks for using ROM Cleaner.")
