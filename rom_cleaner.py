@@ -300,6 +300,8 @@ def export_report(results: list[RomFile], scan_mode: str) -> None:
     default_name = f"rom-cleaner-report-{datetime.now():%Y%m%d-%H%M%S}.csv"
     raw_path = input(f"Report filename or path [{default_name}]: ").strip().strip('"')
     report_path = Path(raw_path).expanduser() if raw_path else Path(default_name)
+    if report_path.exists() and report_path.is_dir():
+        report_path = report_path / default_name
 
     try:
         report_path.parent.mkdir(parents=True, exist_ok=True)
