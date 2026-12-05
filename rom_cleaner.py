@@ -290,6 +290,37 @@ def show_results(results: list[RomFile]) -> None:
             for i, rom in enumerate(results[15:], 16):
                 print(f"{i:>3}. [{rom.category}] {rom.path}")
 
+def export_report(results: list[RomFile], scan_mode: str) -> None:
+    """Offer a CSV copy of the scan results; never changes the ROM files."""
+    if not ask_yes_no("\\nSave these results to a CSV report?", False):
+        return
+
+    default_name = f"rom-cleaner-report-{datetime.now():%Y%m%d-%H%M%S}.csv"
+    raw_path = input(f"Report filename or path [{default_name}]: ").strip().strip('"')
+    report_path = Path(raw_path).expanduser() if raw_path else Path(default_name)
+
+    try:
+        report_path.parent.mkdir(parents=True, exist_ok=True)
+        with report_path.open("w", newline="", encoding="utf-8-sig") as report_file:
+            writer = csv.writer(report_file)
+            writer.writerow(["File", "Category", "Size (bytes)", "SHA-256", "Scan mode"])
+            for rom in results:
+                try:
+                    size = rom.path.stat().st_size
+                except OSError:
+                    size = ""
+                writer.writerow([
+                    str(rom.path),
+                    rom.category or "",
+                    size,
+                    rom.sha256 or "",
+                    "In-depth hash scan" if scan_mode == "deep" else "Fast filename scan",
+                ])
+        print(f"CSV report saved: {report_path.resolve()}")
+    except OSError as exc:
+        print(f"Couldn't save CSV report: {exc}")
+
+
 def move_results(results: list[RomFile], source: Path) -> None:
     raw = input("Move flagged files to which folder? Enter full destination path: ").strip()
     if not raw:
