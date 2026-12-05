@@ -1,5 +1,13 @@
 # Changelog
 
+## 0.3.1 - Reliability fixes
+
+- Fixed the scan-complete flow after a successful deletion.
+- Fixed saving CSV reports by entering an existing folder.
+- Configured UTF-8 console output so the interface works with Windows terminal encodings.
+- Expanded automated coverage for deletion and CSV report behavior.
+- Updated GitHub Actions dependencies and added an executable verification step.
+
 ## 0.3.0 - Scan and project improvements
 
 - Added a choice between a fast filename scan and an in-depth hash scan.
