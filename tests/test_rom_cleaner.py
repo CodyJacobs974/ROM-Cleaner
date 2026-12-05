@@ -131,6 +131,18 @@ class ReportTests(unittest.TestCase):
             self.assertEqual(rows[1][4], "In-depth hash scan")
             self.assertNotIn("should-not-appear-in-report", report_path.read_text(encoding="utf-8-sig"))
 
+    def test_csv_directory_input_saves_report_inside_directory(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            rom_path = root / "Game.nes"
+            rom_path.write_bytes(b"rom")
+            rom = app.RomFile(rom_path, "game", [], "Exact duplicate")
+            answers = iter(["y", str(root)])
+            with patch("builtins.input", side_effect=lambda _="": next(answers)):
+                app.export_report([rom], "deep")
+            reports = list(root.glob("rom-cleaner-report-*.csv"))
+            self.assertEqual(len(reports), 1)
+
 
 if __name__ == "__main__":
     unittest.main()
