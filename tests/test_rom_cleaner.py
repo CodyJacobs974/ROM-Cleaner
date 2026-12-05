@@ -84,6 +84,28 @@ class DeleteTests(unittest.TestCase):
             self.assertTrue(deleted)
             self.assertFalse(path.exists())
 
+    def test_successful_delete_leaves_action_menu_and_finishes_scan(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            rom_path = root / "remove.nes"
+            rom_path.write_bytes(b"remove")
+            rom = app.RomFile(rom_path, "remove", [], "Exact duplicate")
+            answers = iter([str(root), "2"])
+            with patch("builtins.input", side_effect=lambda _="": next(answers)), \\
+                 patch.object(app, "clear_screen"), \\
+                 patch.object(app, "boot_animation"), \\
+                 patch.object(app, "choose_scan_mode", return_value="deep"), \\
+                 patch.object(app, "choose_scan_options", return_value={}), \\
+                 patch.object(app, "find_roms", return_value=[rom]), \\
+                 patch.object(app, "scan_variants", return_value=[rom]), \\
+                 patch.object(app, "show_results"), \\
+                 patch.object(app, "export_report"), \\
+                 patch.object(app, "remove_results", return_value=True) as remove, \\
+                 patch.object(app, "pause") as pause:
+                app.run_scan()
+            remove.assert_called_once_with([rom])
+            pause.assert_called_once_with("Press Enter to return to the main menu...")
+
 
 class ReportTests(unittest.TestCase):
     def test_csv_report_writes_scan_results(self):
