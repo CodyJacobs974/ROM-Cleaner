@@ -1,0 +1,21 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1100" height="720" viewBox="0 0 1100 720">
+<rect width="1100" height="720" rx="18" fill="#090d0b"/>
+<rect x="0" y="0" width="1100" height="48" rx="18" fill="#171d1a"/>
+<circle cx="28" cy="24" r="7" fill="#ff5f57"/><circle cx="52" cy="24" r="7" fill="#febc2e"/><circle cx="76" cy="24" r="7" fill="#28c840"/>
+<text x="550" y="30" fill="#c9d2cc" font-family="Segoe UI, sans-serif" font-size="16" text-anchor="middle">ROM Cleaner — PowerShell</text>
+<g font-family="Consolas, 'Courier New', monospace">
+<text x="42" y="105" fill="#42e68a" font-size="17">  INITIALIZING ROM CLEANER</text>
+<text x="42" y="137" fill="#42e68a" font-size="18">  [ READY      ]</text>
+<text x="42" y="200" fill="#5fe8e8" font-size="35" font-weight="bold">╔══════════════════════════════════════════════════════════════════════════════╗</text>
+<text x="42" y="248" fill="#5fe8e8" font-size="36" font-weight="bold">║  ██████╗  ██████╗ ███╗   ███╗     ██████╗██╗     ███████╗ █████╗ ███╗   ██╗ ║</text>
+<text x="42" y="290" fill="#5fe8e8" font-size="36" font-weight="bold">║  ██╔══██╗██╔═══██╗████╗ ████║    ██╔════╝██║     ██╔════╝██╔══██╗████╗  ██║ ║</text>
+<text x="42" y="332" fill="#5fe8e8" font-size="36" font-weight="bold">║  ██████╔╝██║   ██║██╔████╔██║    ██║     ██║     █████╗  ███████║██╔██╗ ██║ ║</text>
+<text x="42" y="374" fill="#5fe8e8" font-size="36" font-weight="bold">║  ██╔══██╗██║   ██║██║╚██╔╝██║    ██║     ██║     ██╔══╝  ██╔══██║██║╚██╗██║ ║</text>
+<text x="42" y="416" fill="#5fe8e8" font-size="36" font-weight="bold">║  ██║  ██║╚██████╔╝██║ ╚═╝ ██║    ╚██████╗███████╗███████╗██║  ██║██║ ╚████║ ║</text>
+<text x="42" y="458" fill="#5fe8e8" font-size="36" font-weight="bold">╚══════════════════════════════════════════════════════════════════════════════╝</text>
+<text x="42" y="502" fill="#5fe8e8" font-size="22">                         CREATED BY CODY JACOBS</text>
+<text x="42" y="538" fill="#42e68a" font-size="18">  v0.2.2</text>
+<text x="42" y="594" fill="#d6ddd8" font-size="22">MAIN MENU</text>
+<text x="42" y="628" fill="#d6ddd8" font-size="20">  1. Start a scan</text>
+<text x="42" y="660" fill="#d6ddd8" font-size="20">  2. About                         3. Exit</text>
+</g></svg>
