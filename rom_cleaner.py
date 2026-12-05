@@ -369,6 +369,9 @@ def move_results(results: list[RomFile], source: Path) -> None:
     print(f"\nMoved {moved} of {len(results)} files.")
 
 def remove_results(results: list[RomFile]) -> bool:
+    print("\nIMPORTANT: filename tags are clues, not proof that files are duplicates.")
+    print("Only items marked [Exact duplicate] were confirmed by comparing file contents.")
+    print("Other flagged versions may contain different data.")
     print("\nWARNING: this permanently deletes files. It does not use the Recycle Bin.")
     if not ask_yes_no(f"Permanently delete all {len(results)} flagged files?", False):
         print("Removal cancelled.")
