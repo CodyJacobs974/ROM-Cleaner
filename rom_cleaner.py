@@ -15,7 +15,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 APP_NAME = "ROM CLEANER"
-VERSION = "0.3.0"
+VERSION = "0.3.1"
 SUPPORTED_EXTENSIONS = {
     ".nes", ".sfc", ".smc", ".gb", ".gbc", ".gba", ".n64", ".z64",
     ".v64", ".nds", ".3ds", ".iso", ".chd", ".cue", ".bin", ".zip",
@@ -38,6 +38,7 @@ class RomFile:
     tags: list[str]
     category: str | None = None
     sha256: str | None = None
+    duplicate_of: Path | None = None
 
 def clear_screen() -> None:
     os.system("cls" if os.name == "nt" else "clear")
@@ -270,6 +271,7 @@ def scan_variants(roms: list[RomFile], options: dict, scan_mode: str) -> list[Ro
                 if "Exact duplicate" not in reasons:
                     reasons.append("Exact duplicate")
                 duplicate.category = ", ".join(reasons)
+                duplicate.duplicate_of = copies[0].path
                 flagged[str(duplicate.path)] = duplicate
 
     return sorted(flagged.values(), key=lambda r: (r.category or "", str(r.path).lower()))
@@ -303,7 +305,7 @@ def export_report(results: list[RomFile], scan_mode: str) -> None:
         report_path.parent.mkdir(parents=True, exist_ok=True)
         with report_path.open("w", newline="", encoding="utf-8-sig") as report_file:
             writer = csv.writer(report_file)
-            writer.writerow(["File", "Category", "Size (bytes)", "SHA-256", "Scan mode"])
+            writer.writerow(["File", "Category", "Duplicate of", "Size (bytes)", "Scan mode"])
             for rom in results:
                 try:
                     size = rom.path.stat().st_size
@@ -312,8 +314,8 @@ def export_report(results: list[RomFile], scan_mode: str) -> None:
                 writer.writerow([
                     str(rom.path),
                     rom.category or "",
+                    str(rom.duplicate_of) if rom.duplicate_of else "",
                     size,
-                    rom.sha256 or "",
                     "In-depth hash scan" if scan_mode == "deep" else "Fast filename scan",
                 ])
         print(f"CSV report saved: {report_path.resolve()}")
