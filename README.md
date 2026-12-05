@@ -1,5 +1,7 @@
 # ROM Cleaner
 
+[![Tests and Windows build](https://github.com/CodyJacobs974/ROM-Cleaner/actions/workflows/build.yml/badge.svg)](https://github.com/CodyJacobs974/ROM-Cleaner/actions/workflows/build.yml)
+
 A Windows-friendly terminal tool for reviewing a ROM collection.
 
 It scans a folder, checks filenames for alternate versions, and lets you review the results before moving or deleting anything.
