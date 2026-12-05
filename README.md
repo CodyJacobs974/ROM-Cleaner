@@ -43,7 +43,7 @@ Deleting is permanent. Files are not sent to the Windows Recycle Bin. The progra
 
 ## CSV reports
 
-After a scan, you can save the results to a CSV file. The report includes the file path, reason it was flagged, file size, hash when available, and scan type.
+After a scan, you can save the results to a CSV file. The report includes the file path, reason it was flagged, the original file for exact duplicates, file size, and scan type.
 
 ## Development
 
