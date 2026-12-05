@@ -15,7 +15,7 @@ ROM Cleaner scans a folder, groups files with matching titles, and flags selecte
 
 ## Run it
 
-Requires Python 3.9 or newer.
+Requires Python 3.10 or newer.
 
 1. Download or clone this repository.
 2. Open PowerShell in the project folder.
