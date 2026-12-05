@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""ROM Cleaner - interactive ROM collection review tool. Python 3.9+, standard library only."""
+"""ROM Cleaner - interactive ROM collection review tool. Python 3.10+, standard library only."""
 
 from __future__ import annotations
 
