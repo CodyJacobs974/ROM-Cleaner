@@ -1,23 +1,14 @@
 # ROM Cleaner
 
-A small Windows-friendly terminal tool for sorting through a ROM collection.
+A Windows-friendly terminal tool for reviewing a ROM collection.
 
-ROM Cleaner scans a folder, groups files with matching titles, and flags selected variants for review. It shows the results before you choose what to do with them.
-
-## Current features
-
-- Scan a folder and its subfolders for supported ROM and archive extensions.
-- Flag non-USA region variants, alternate dumps, revisions, hacks and custom tags.
-- Find exact byte-for-byte duplicates using SHA-256.
-- Preview flagged files before making changes.
-- Move flagged files to another folder, permanently delete them, or leave them alone.
-- No third-party Python packages required.
+It scans a folder, checks filenames for alternate versions, and lets you review the results before moving or deleting anything.
 
 ## Run it
 
 Requires Python 3.10 or newer.
 
-1. Download or clone this repository.
+1. Clone or download this repository.
 2. Open PowerShell in the project folder.
 3. Run:
 
@@ -25,20 +16,50 @@ Requires Python 3.10 or newer.
 python rom_cleaner.py
 ```
 
-## A few things to know
+## Scan types
 
-- Start with a copy of your ROM collection. This is still an early version.
-- Moving files keeps their folder structure under the destination.
-- The delete option permanently deletes files. It does not send them to the Recycle Bin.
-- Region and variant detection depends on filename tags. It is not a database lookup and may need tuning for unusual naming styles.
-- The scanner currently supports common cartridge, disc-image and archive extensions.
+- **Fast filename scan** checks names and tags. It does not read file contents.
+- **In-depth hash scan** also checks for exact duplicates. It checks file sizes first, then hashes only files with a size match. This can take longer.
+
+Both modes show a preview before any files are changed.
+
+## What it checks
+
+- Region tags such as Europe and Japan
+- Alternate dump tags such as `[a]` and `[a1]`
+- Revision tags such as `(Rev 1)` and `(v1.1)`
+- Hack, trainer and bootleg tags
+- Exact file duplicates in the in-depth scan
+
+Filename checks only work as well as the names they're given. Check the results before moving anything.
+
+## Moving and deleting
+
+Moving keeps the folder structure under the destination.
+
+Deleting is permanent. Files are not sent to the Windows Recycle Bin. The program asks for the exact uppercase word `DELETE` and allows three attempts.
+
+## CSV reports
+
+After a scan, you can save the results to a CSV file. The report includes the file path, reason it was flagged, file size, hash when available, and scan type.
 
 ## Development
 
-This is an ongoing project. The goal is to make managing a large ROM collection less tedious without silently changing or renaming files.
+Run the tests with:
+
+```powershell
+python -m unittest discover -s tests -v
+```
+
+The GitHub Actions workflow runs the test suite on Python 3.10 through 3.13 and builds a Windows executable.
+
+To build the executable locally:
+
+```powershell
+python -m pip install pyinstaller
+pyinstaller --clean --onefile --name ROM-Cleaner rom_cleaner.py
+```
+
+The executable will be in `dist\ROM-Cleaner.exe`.
 
 Created by **Cody Jacobs**.
-
-## Project status
-
-This is an early work in progress. Expect changes as the filename matching rules get tested against real collections.
