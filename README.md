@@ -1,7 +1,5 @@
 # ROM Cleaner
 
-![ROM Cleaner terminal preview](docs/terminal-preview.svg)
-
 A small Windows-friendly terminal tool for sorting through a ROM collection.
 
 ROM Cleaner scans a folder, groups files with matching titles, and flags selected variants for review. It shows the results before you choose what to do with them.
@@ -40,10 +38,6 @@ python rom_cleaner.py
 This is an ongoing project. The goal is to make managing a large ROM collection less tedious without silently changing or renaming files.
 
 Created by **Cody Jacobs**.
-
-## Screenshots
-
-The terminal preview above shows the startup screen and main menu. The scan progress display updates as files are actually compared and hashed; it is not a timed animation.
 
 ## Project status
 
