@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 APP_NAME = "ROM CLEANER"
-VERSION = "0.2.2"
+VERSION = "0.2.3"
 SUPPORTED_EXTENSIONS = {
     ".nes", ".sfc", ".smc", ".gb", ".gbc", ".gba", ".n64", ".z64",
     ".v64", ".nds", ".3ds", ".iso", ".chd", ".cue", ".bin", ".zip",
@@ -64,7 +64,6 @@ def boot_animation() -> None:
 
 
 def splash() -> None:
-    boot_animation()
     cyan = "\033[96m"
     green = "\033[92m"
     dim = "\033[2m"
@@ -320,6 +319,7 @@ def remove_results(results: list[RomFile]) -> None:
 
 def run_scan() -> None:
     clear_screen()
+    boot_animation()
     print("NEW SCAN")
     print("─" * 62)
     source = Path(input("Folder to scan (full path): ").strip().strip('"')).expanduser()
@@ -353,6 +353,7 @@ def run_scan() -> None:
     pause("Press Enter to return to the main menu...")
 
 def main() -> None:
+    boot_animation()
     while True:
         splash()
         print("\nMAIN MENU")
