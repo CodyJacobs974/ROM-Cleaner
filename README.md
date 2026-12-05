@@ -8,7 +8,7 @@ It scans a folder, checks filenames for alternate versions, and lets you review 
 
 ## Run it
 
-Requires Python 3.10 or newer.
+Requires Python 3.10 or newer. The project is currently tested on Python 3.10–3.13.
 
 1. Clone or download this repository.
 2. Open PowerShell in the project folder.
@@ -53,7 +53,7 @@ Run the tests with:
 python -m unittest discover -s tests -v
 ```
 
-The GitHub Actions workflow runs the test suite on Python 3.10 through 3.13 and builds a Windows executable.
+GitHub Actions runs the test suite on Python 3.10 through 3.13. When all test jobs pass, it builds a Windows executable and makes it available as a workflow artifact for 14 days.
 
 To build the executable locally:
 
