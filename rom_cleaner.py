@@ -294,7 +294,7 @@ def show_results(results: list[RomFile]) -> None:
 
 def export_report(results: list[RomFile], scan_mode: str) -> None:
     """Offer a CSV copy of the scan results; never changes the ROM files."""
-    if not ask_yes_no("\\nSave these results to a CSV report?", False):
+    if not ask_yes_no("\nSave these results to a CSV report?", False):
         return
 
     default_name = f"rom-cleaner-report-{datetime.now():%Y%m%d-%H%M%S}.csv"
