@@ -84,5 +84,25 @@ class DeleteTests(unittest.TestCase):
             self.assertFalse(path.exists())
 
 
+class ReportTests(unittest.TestCase):
+    def test_csv_report_writes_scan_results(self):
+        with tempfile.TemporaryDirectory() as temp:
+            root = Path(temp)
+            rom_path = root / "Game (Europe).nes"
+            rom_path.write_bytes(b"rom-data")
+            rom = app.RomFile(rom_path, "game", ["Europe"], "Region variant")
+            report_path = root / "report.csv"
+            answers = iter(["y", str(report_path)])
+            with patch("builtins.input", side_effect=lambda _="": next(answers)):
+                app.export_report([rom], "fast")
+            import csv
+            with report_path.open(newline="", encoding="utf-8-sig") as stream:
+                rows = list(csv.reader(stream))
+            self.assertEqual(rows[0], ["File", "Category", "Size (bytes)", "SHA-256", "Scan mode"])
+            self.assertEqual(rows[1][1], "Region variant")
+            self.assertEqual(rows[1][2], str(len(b"rom-data")))
+            self.assertEqual(rows[1][4], "Fast filename scan")
+
+
 if __name__ == "__main__":
     unittest.main()
