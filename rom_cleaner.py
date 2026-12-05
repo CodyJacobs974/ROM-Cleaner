@@ -40,6 +40,17 @@ class RomFile:
     sha256: str | None = None
     duplicate_of: Path | None = None
 
+def configure_console() -> None:
+    """Use UTF-8 for terminal output so box-drawing characters work on Windows."""
+    for stream in (sys.stdout, sys.stderr):
+        reconfigure = getattr(stream, "reconfigure", None)
+        if callable(reconfigure):
+            try:
+                reconfigure(encoding="utf-8", errors="replace")
+            except (OSError, ValueError):
+                pass
+
+
 def clear_screen() -> None:
     os.system("cls" if os.name == "nt" else "clear")
 
@@ -387,6 +398,7 @@ def remove_results(results: list[RomFile]) -> bool:
 
 
 def run_scan() -> None:
+    configure_console()
     clear_screen()
     boot_animation()
     print("NEW SCAN")
@@ -434,6 +446,7 @@ def run_scan() -> None:
 
 
 def main() -> None:
+    configure_console()
     boot_animation()
     while True:
         splash()
