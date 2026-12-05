@@ -42,17 +42,30 @@ def clear_screen() -> None:
 
 def splash() -> None:
     clear_screen()
-    green = "\033[92m"
-    dim = "\033[90m"
-    reset = "\033[0m"
-    line = "═" * 66
-    print(green + "╔" + line + "╗")
-    print("║" + " " * 66 + "║")
-    print("║" + "   ROM CLEANER".ljust(66) + "║")
-    print("║" + "   Sort out the collection. Keep the games you want.".ljust(66) + "║")
-    print("║" + " " * 66 + "║")
-    print("╚" + line + "╝" + reset)
-    print(f"  {dim}VERSION {VERSION}   |   CREATED BY CODY JACOBS{reset}")
+    green = "\\033[92m"
+    cyan = "\\033[96m"
+    dim = "\\033[90m"
+    reset = "\\033[0m"
+    font = {
+        "R": ["████ ", "█   █", "████ ", "█  █ ", "█   █"],
+        "O": [" ███ ", "█   █", "█   █", "█   █", " ███ "],
+        "M": ["█   █", "██ ██", "█ █ █", "█   █", "█   █"],
+        "C": [" ████", "█    ", "█    ", "█    ", " ████"],
+        "L": ["█    ", "█    ", "█    ", "█    ", "█████"],
+        "E": ["█████", "█    ", "████ ", "█    ", "█████"],
+        "A": [" ███ ", "█   █", "█████", "█   █", "█   █"],
+        "N": ["█   █", "██  █", "█ █ █", "█  ██", "█   █"],
+    }
+    title = "ROM CLEANER"
+    for row in range(5):
+        print(cyan + "  " + " ".join(font[ch][row] for ch in title if ch != " ") + reset)
+    print(green + "\\n  ╔" + "═" * 58 + "╗")
+    print("  ║" + " " * 58 + "║")
+    print("  ║" + " " * 14 + "CREATED BY CODY JACOBS" + " " * 22 + "║")
+    print("  ║" + " " * 58 + "║")
+    print("  ╚" + "═" * 58 + "╝" + reset)
+    print(f"  {dim}VERSION {VERSION}{reset}")
+    print()
 
 def pause(message: str = "Press Enter to continue...") -> None:
     input(f"\n{message}")
