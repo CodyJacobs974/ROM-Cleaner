@@ -13,7 +13,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 APP_NAME = "ROM CLEANER"
-VERSION = "0.2.0"
+VERSION = "0.2.2"
 SUPPORTED_EXTENSIONS = {
     ".nes", ".sfc", ".smc", ".gb", ".gbc", ".gba", ".n64", ".z64",
     ".v64", ".nds", ".3ds", ".iso", ".chd", ".cue", ".bin", ".zip",
@@ -40,12 +40,35 @@ class RomFile:
 def clear_screen() -> None:
     os.system("cls" if os.name == "nt" else "clear")
 
+def paint(text: str, color: str) -> str:
+    if sys.stdout.isatty() and os.environ.get("NO_COLOR") is None:
+        return f"{color}{text}\033[0m"
+    return text
+
+
+def boot_animation() -> None:
+    if not sys.stdout.isatty() or os.environ.get("NO_ANIMATION") is not None:
+        return
+    green = "\033[92m"
+    dim = "\033[2m"
+    frames = ("[          ]", "[==        ]", "[====      ]",
+              "[======    ]", "[========  ]", "[==========]")
+    print(paint("  INITIALIZING ROM CLEANER", green))
+    for frame in frames:
+        sys.stdout.write("\r  " + paint(frame, green) + paint("  starting...", dim))
+        sys.stdout.flush()
+        import time
+        time.sleep(0.07)
+    sys.stdout.write("\r  " + paint("[ READY      ]", green) + "                 \n")
+    sys.stdout.flush()
+
+
 def splash() -> None:
-    clear_screen()
-    green = "\\033[92m"
-    cyan = "\\033[96m"
-    dim = "\\033[90m"
-    reset = "\\033[0m"
+    boot_animation()
+    cyan = "\033[96m"
+    green = "\033[92m"
+    dim = "\033[2m"
+    reset = "\033[0m"
     font = {
         "R": ["████ ", "█   █", "████ ", "█  █ ", "█   █"],
         "O": [" ███ ", "█   █", "█   █", "█   █", " ███ "],
@@ -57,14 +80,18 @@ def splash() -> None:
         "N": ["█   █", "██  █", "█ █ █", "█  ██", "█   █"],
     }
     title = "ROM CLEANER"
-    for row in range(5):
-        print(cyan + "  " + " ".join(font[ch][row] for ch in title if ch != " ") + reset)
-    print(green + "\\n  ╔" + "═" * 58 + "╗")
-    print("  ║" + " " * 58 + "║")
-    print("  ║" + " " * 14 + "CREATED BY CODY JACOBS" + " " * 22 + "║")
-    print("  ║" + " " * 58 + "║")
-    print("  ╚" + "═" * 58 + "╝" + reset)
-    print(f"  {dim}VERSION {VERSION}{reset}")
+    rows = [" ".join(font[ch][row] for ch in title if ch != " ") for row in range(5)]
+    width = max(len(row) for row in rows)
+    box_width = width + 4
+    border = "═" * box_width
+    print(paint("  ╔" + border + "╗", cyan))
+    for row in rows:
+        print(paint("  ║  " + row.ljust(width) + "  ║", cyan))
+    print(paint("  ║" + " " * box_width + "║", cyan))
+    credit = "CREATED BY CODY JACOBS"
+    print(paint("  ║" + credit.center(box_width) + "║", cyan))
+    print(paint("  ╚" + border + "╝", cyan))
+    print(paint(f"  v{VERSION}", green))
     print()
 
 def pause(message: str = "Press Enter to continue...") -> None:
