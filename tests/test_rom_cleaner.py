@@ -91,20 +91,20 @@ class ReportTests(unittest.TestCase):
             root = Path(temp)
             rom_path = root / "Game (Europe).nes"
             rom_path.write_bytes(b"rom-data")
-            rom = app.RomFile(rom_path, "game", ["Europe"], "Region variant",
+            rom = app.RomFile(rom_path, "game", [], "Exact duplicate",
                               sha256="should-not-appear-in-report", duplicate_of=root / "Original.nes")
             report_path = root / "report.csv"
             answers = iter(["y", str(report_path)])
             with patch("builtins.input", side_effect=lambda _="": next(answers)):
-                app.export_report([rom], "fast")
+                app.export_report([rom], "deep")
             import csv
             with report_path.open(newline="", encoding="utf-8-sig") as stream:
                 rows = list(csv.reader(stream))
             self.assertEqual(rows[0], ["File", "Category", "Duplicate of", "Size (bytes)", "Scan mode"])
-            self.assertEqual(rows[1][1], "Region variant")
+            self.assertEqual(rows[1][1], "Exact duplicate")
             self.assertEqual(rows[1][2], str(root / "Original.nes"))
             self.assertEqual(rows[1][3], str(len(b"rom-data")))
-            self.assertEqual(rows[1][4], "Fast filename scan")
+            self.assertEqual(rows[1][4], "In-depth hash scan")
             self.assertNotIn("should-not-appear-in-report", report_path.read_text(encoding="utf-8-sig"))
 
 
