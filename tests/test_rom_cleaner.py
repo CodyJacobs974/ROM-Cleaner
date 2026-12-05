@@ -47,6 +47,7 @@ class ScanTests(unittest.TestCase):
             self.assertEqual(len(results), 1)
             self.assertEqual(results[0].category, "Exact duplicate")
             self.assertIsNotNone(results[0].sha256)
+            self.assertEqual(results[0].duplicate_of, root / "First.nes")
 
     def test_deep_scan_only_hashes_matching_sizes(self):
         with tempfile.TemporaryDirectory() as temp:
@@ -90,7 +91,8 @@ class ReportTests(unittest.TestCase):
             root = Path(temp)
             rom_path = root / "Game (Europe).nes"
             rom_path.write_bytes(b"rom-data")
-            rom = app.RomFile(rom_path, "game", ["Europe"], "Region variant")
+            rom = app.RomFile(rom_path, "game", ["Europe"], "Region variant",
+                              sha256="should-not-appear-in-report", duplicate_of=root / "Original.nes")
             report_path = root / "report.csv"
             answers = iter(["y", str(report_path)])
             with patch("builtins.input", side_effect=lambda _="": next(answers)):
@@ -98,10 +100,12 @@ class ReportTests(unittest.TestCase):
             import csv
             with report_path.open(newline="", encoding="utf-8-sig") as stream:
                 rows = list(csv.reader(stream))
-            self.assertEqual(rows[0], ["File", "Category", "Size (bytes)", "SHA-256", "Scan mode"])
+            self.assertEqual(rows[0], ["File", "Category", "Duplicate of", "Size (bytes)", "Scan mode"])
             self.assertEqual(rows[1][1], "Region variant")
-            self.assertEqual(rows[1][2], str(len(b"rom-data")))
+            self.assertEqual(rows[1][2], str(root / "Original.nes"))
+            self.assertEqual(rows[1][3], str(len(b"rom-data")))
             self.assertEqual(rows[1][4], "Fast filename scan")
+            self.assertNotIn("should-not-appear-in-report", report_path.read_text(encoding="utf-8-sig"))
 
 
 if __name__ == "__main__":
