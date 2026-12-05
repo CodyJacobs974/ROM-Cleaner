@@ -10,3 +10,10 @@
 - Main menu, splash screen and About screen.
 
 This is an early development build. Detection rules and file-handling behavior are still being tested.
+
+## 0.2.0 - Terminal and scan feedback
+
+- Replaced the oversized ASCII splash with a cleaner green terminal header.
+- Added a progress bar tied to files actually being checked.
+- Added separate progress for title comparison and SHA-256 hashing.
+- Expanded the About screen with features, file types and safety notes.
