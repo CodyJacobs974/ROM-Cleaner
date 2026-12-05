@@ -209,7 +209,7 @@ def draw_progress(done: int, total: int, label: str) -> None:
     width = 34
     fraction = min(done / total, 1.0)
     filled = int(width * fraction)
-    bar = "█" * filled + "░" * (width - filled)
+    bar = "#" * filled + "-" * (width - filled)
     percent = int(fraction * 100)
     print(f"\r  {label:<20} [{bar}] {percent:3d}%  {done}/{total}", end="", flush=True)
     if done >= total:
