@@ -33,13 +33,13 @@ Both modes show a preview before any files are changed.
 - Hack, trainer and bootleg tags
 - Exact file duplicates in the in-depth scan
 
-Filename checks only work as well as the names they're given. Check the results before moving anything.
+Filename checks only work as well as the names they're given. Tags such as `[a1]` identify a possible alternate dump; they do not prove that two files contain the same data. Only items marked **Exact duplicate** have been confirmed by comparing file contents. Review the results before moving or deleting anything.
 
 ## Moving and deleting
 
 Moving keeps the folder structure under the destination.
 
-Deleting is permanent. Files are not sent to the Windows Recycle Bin. The program asks for the exact uppercase word `DELETE` and allows three attempts.
+Deleting is permanent. Files are not sent to the Windows Recycle Bin. Filename-based findings may be different versions, not duplicates. The program displays this warning before deletion and asks for the exact uppercase word `DELETE`, with three attempts.
 
 ## CSV reports
 
