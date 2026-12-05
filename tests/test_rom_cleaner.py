@@ -1,3 +1,4 @@
+import io
 import tempfile
 import unittest
 from pathlib import Path
@@ -62,6 +63,16 @@ class ScanTests(unittest.TestCase):
 
 
 class DeleteTests(unittest.TestCase):
+    def test_delete_warns_filename_flags_may_not_be_duplicates(self):
+        output = io.StringIO()
+        with patch("builtins.input", return_value="n"), patch("sys.stdout", output):
+            deleted = app.remove_results([
+                app.RomFile(Path("alternate.nes"), "alternate", [], "Alternate dump")
+            ])
+        self.assertFalse(deleted)
+        self.assertIn("filename tags are clues, not proof", output.getvalue())
+        self.assertIn("Only items marked [Exact duplicate]", output.getvalue())
+
     def test_three_bad_confirmations_leave_file_and_cancel(self):
         with tempfile.TemporaryDirectory() as temp:
             path = Path(temp) / "keep.nes"
