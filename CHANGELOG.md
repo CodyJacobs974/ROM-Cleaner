@@ -29,3 +29,9 @@ This is an early development build. Detection rules and file-handling behavior a
 - Added the short startup animation used by RECON.
 - Fixed ANSI color handling so escape codes render as colors instead of visible text.
 - Removed the tagline; the splash only shows the tool name, creator credit and version.
+
+## 0.2.3 - Startup behavior
+
+- Removed the generated terminal preview image from the project.
+- Removed the preview image from the README.
+- Startup animation now runs once when the program launches and again when a scan begins, not when returning to the menu or opening About.
