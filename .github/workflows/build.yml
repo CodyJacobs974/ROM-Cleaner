@@ -1,0 +1,44 @@
+name: Tests and Windows build
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+jobs:
+  tests:
+    name: Python ${{ matrix.python-version }} tests
+    runs-on: windows-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        python-version: ["3.10", "3.11", "3.12", "3.13"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ matrix.python-version }}
+      - name: Run unit tests
+        run: python -m unittest discover -s tests -v
+      - name: Check syntax
+        run: python -m py_compile rom_cleaner.py
+
+  windows-executable:
+    name: Build Windows executable
+    runs-on: windows-latest
+    needs: tests
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install build tool
+        run: python -m pip install pyinstaller
+      - name: Build executable
+        run: pyinstaller --clean --onefile --name ROM-Cleaner rom_cleaner.py
+      - name: Upload executable
+        uses: actions/upload-artifact@v4
+        with:
+          name: ROM-Cleaner-Windows
+          path: dist/ROM-Cleaner.exe
